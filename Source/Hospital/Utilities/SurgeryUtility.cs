@@ -15,6 +15,7 @@ public class SurgeryUtility
         {
                 return recipe.IsSurgery
                        && !recipe.isViolation
+                       && !DiseaseUtility.CausesAggression(recipe.removesHediff) // e.g. CureScaria
                        && !recipe.defName.ToLower().Contains("abasia")
                        && !recipe.defName.ToLower().Contains("coma")
                        && !recipe.defName.ToLower().Contains("remove")
@@ -42,6 +43,7 @@ public class SurgeryUtility
 		        if (recipe.AvailableNow 
 		            && hospital.IsSurgeryRecipeAllowed(recipe)
 		            && !recipe.isViolation
+		            && !DiseaseUtility.CausesAggression(recipe.removesHediff) // the patient would arrive berserk
 		            //&& recipe.Worker.GetPartsToApplyOn(pawn, recipe).Any()
 		            && !recipe.defName.ToLower().Contains("abasia")
 		            && !recipe.defName.ToLower().Contains("coma")
