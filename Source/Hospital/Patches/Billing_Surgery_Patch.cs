@@ -66,6 +66,7 @@ public class Billing_Surgery_Patch
         {
             if (!pawn.IsPatient(out var hospital) || !hospital.GetPatientData(pawn, out var patientData)) return;
             if (bill?.recipe == null) return;
+            PatientDrugUtility.RecordDose(patientData, bill.recipe);
 
             RecipeDef recipe = bill.recipe;
 
@@ -95,7 +96,7 @@ public class Billing_Surgery_Patch
 
             hospital.AddSurgeryBill(pawn, surgeryBill);
 
-            patientData.HasPendingSurgeryBill = false;
+            if (patientData.IsCure(bill)) patientData.HasPendingSurgeryBill = false;
         }
 
         /// <summary>
@@ -184,8 +185,9 @@ public class Billing_Surgery_Patch
                         hospital.DismissPatient(pawn);
                         return;
                     }
-                    // Clear the pending flag so patient can be dismissed
-                    patientData.HasPendingSurgeryBill = false;
+                    // Clear the pending flag so patient can be dismissed. Other bills (a scheduled
+                    // drug, something the player added) say nothing about the cure.
+                    if (patientData.IsCure(bill)) patientData.HasPendingSurgeryBill = false;
                 }
             }
         }

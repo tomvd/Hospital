@@ -36,6 +36,10 @@
     <AcceptSurgeryTooltip>uncheck this if you do not want to get surgery events</AcceptSurgeryTooltip>
     <AcceptDanger>Allow patients during danger</AcceptDanger>
     <AcceptDangerTooltip>check this if you want to override the check if the map if safe for patients to arrive</AcceptDangerTooltip>
+    <HospitalDrugPolicy>Drug policy</HospitalDrugPolicy>
+    <HospitalDrugPolicyTooltip>Doctors give patients in bed the scheduled drugs of this policy, following its frequency and its mood and recreation thresholds. Doses are added to the bill. The other columns of the policy are ignored.</HospitalDrugPolicyTooltip>
+    <HospitalDrugPolicyNone>None</HospitalDrugPolicyNone>
+    <HospitalDrugPolicyManage>Manage drug policies...</HospitalDrugPolicyManage>
     <SilverMultiplier>Silver multiplier</SilverMultiplier>
     <SilverMultiplierTooltip>Changes the patients bill by this percentage. (recommended: 100%)</SilverMultiplierTooltip>
     <!-- difficulty -->
