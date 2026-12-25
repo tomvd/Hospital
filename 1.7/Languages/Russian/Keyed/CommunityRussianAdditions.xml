@@ -48,6 +48,10 @@
   <MCE_Fire>крупный пожар в здании</MCE_Fire>
   <MCE_Pandemic>пандемия</MCE_Pandemic>
   <MCE_Raid>крупный налёт</MCE_Raid>
+  <HospitalDrugPolicy>Приём препаратов</HospitalDrugPolicy>
+  <HospitalDrugPolicyTooltip>Врачи дают лежащим в постели пациентам препараты по расписанию этой политики с учётом частоты и порогов настроения и отдыха. Дозы добавляются в счёт. Остальные столбцы политики не учитываются.</HospitalDrugPolicyTooltip>
+  <HospitalDrugPolicyNone>Нет</HospitalDrugPolicyNone>
+  <HospitalDrugPolicyManage>Настроить политики...</HospitalDrugPolicyManage>
   <MassCasualties>Массовое поступление пострадавших</MassCasualties>
   <MassCasualtiesTooltip>Время от времени в больницу будет поступать множество пострадавших одновременно.</MassCasualtiesTooltip>
   <PatientsTab>Пациенты</PatientsTab>

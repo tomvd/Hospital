@@ -19,8 +19,11 @@ public class Patients_BedFinder_Patch
         [HarmonyPostfix]
         public static void Postfix(ref Building_Bed __result, Pawn sleeper, Pawn traveler)
         {
-            if (sleeper.IsPatient(out _) && !sleeper.InBed())
+            if (sleeper.IsPatient(out var hospital) && !sleeper.InBed())
             {
+                // a scheduled drug is also a medical bill, but does not need a surgery bed
+                hospital.GetPatientData(sleeper, out var patientData);
+                bool needsSurgery = sleeper.health.surgeryBills.Bills.Any(bill => bill != patientData?.DrugBill);
                 //Find any hospital bed
                 __result = sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>().Where(
                         bed => bed.Medical
@@ -29,7 +32,7 @@ public class Patients_BedFinder_Patch
                                 && RestUtility.IsValidBedFor(bed, sleeper, traveler, checkSocialProperness: false))
                     .FirstOrFallback(__result);
                 // Try to find hospital bed for a patient that does not require surgery
-                if (sleeper.health.surgeryBills.Count <= 0) {
+                if (!needsSurgery) {
                     
                     __result = sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>().Where(
                         bed => bed.Medical
@@ -40,7 +43,7 @@ public class Patients_BedFinder_Patch
                     .FirstOrFallback(__result);
                 }
                 // Try to find hospital bed for a patient that does surgery
-                if (sleeper.health.surgeryBills.Count > 0) {
+                if (needsSurgery) {
 
                     __result = sleeper.Map.listerBuildings.AllBuildingsColonistOfClass<Building_Bed>().Where(
                         bed => bed.Medical

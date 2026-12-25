@@ -27,6 +27,7 @@ namespace Hospital
         public List<HediffDef> refusedDiseases = new List<HediffDef>();
         public List<FactionDef> refusedFactions = new List<FactionDef>();
         public FoodPolicy PatientFoodPolicy;
+        public DrugPolicy PatientDrugPolicy; // null = patients get no drugs
         public bool MassCasualties;
         public bool AcceptSurgery;
         public bool AcceptDanger;
@@ -67,6 +68,8 @@ namespace Hospital
             Scribe_Collections.Look(ref Patients, "patients", LookMode.Reference, LookMode.Deep, ref _colonistsKeysWorkingList, ref _colonistsValuesWorkingList, logNullErrors: false);
             Scribe_References.Look(ref PatientFoodPolicy, "PatientFoodPolicy");
             PatientFoodPolicy ??= Current.Game.foodRestrictionDatabase.DefaultFoodRestriction();
+            ForgetDeletedDrugPolicy();
+            Scribe_References.Look(ref PatientDrugPolicy, "PatientDrugPolicy");
             Scribe_Values.Look(ref MassCasualties, "massCasualties", false);
             Scribe_Values.Look(ref AcceptSurgery, "acceptSurgery", true);
             Scribe_Values.Look(ref AcceptDanger, "AcceptDanger", false);
@@ -76,6 +79,29 @@ namespace Hospital
         {
             base.MapComponentTick();
             if (Find.TickManager.TicksGame % 2000 == 0) RemoveLostPatients();
+            if (Find.TickManager.TicksGame % 250 == 0) UpdatePatientDrugs();
+        }
+
+        private void UpdatePatientDrugs()
+        {
+            ForgetDeletedDrugPolicy();
+            foreach (Pawn pawn in ActivePatientsList().ToList())
+            {
+                if (pawn != null && Patients.TryGetValue(pawn, out var patientData))
+                {
+                    PatientDrugUtility.UpdatePatient(pawn, patientData, PatientDrugPolicy);
+                }
+            }
+        }
+
+        // The game does not know we use this policy, so the player is free to delete it.
+        private void ForgetDeletedDrugPolicy()
+        {
+            if (Scribe.mode != LoadSaveMode.Inactive && Scribe.mode != LoadSaveMode.Saving) return;
+            if (PatientDrugPolicy != null && !Current.Game.drugPolicyDatabase.AllPolicies.Contains(PatientDrugPolicy))
+            {
+                PatientDrugPolicy = null;
+            }
         }
 
         // Safety net for patients that left without passing one of our hooks (kidnapped, carried
@@ -208,6 +234,7 @@ namespace Hospital
             if (Patients.TryGetValue(pawn, out var patientData))
             {
                 patientData.Dismissed = true;
+                PatientDrugUtility.CancelDrugBill(pawn, patientData);
             }
             pawn.playerSettings.selfTend = true; // in case the patient gets hurt while walking home
             pawn.guest.SetGuestStatus(null); // might fix the "patients stay hanging around" issue
@@ -289,6 +316,11 @@ namespace Hospital
         public void SetPatientFoodPolicy(FoodPolicy localRestriction)
         {
             PatientFoodPolicy = localRestriction;
+        }
+
+        public void SetPatientDrugPolicy(DrugPolicy policy)
+        {
+            PatientDrugPolicy = policy;
         }
 
         public bool IsFull()

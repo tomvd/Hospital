@@ -15,13 +15,12 @@ public class DiseaseUtility
     {
         return DefDatabase<HediffDef>.defsList.Where(def => def.tendable && def.makesSickThought
         //&& def.defName.ToLower().Contains("infection") //debug
-        && !CausesAggroMentalState(def)
+        && !CausesAggression(def)
         && !def.defName.ToLower().Contains("abasia")
         && !def.defName.ToLower().Contains("sepsis")
         && !def.defName.ToLower().Contains("animal")
         && !def.defName.ToLower().Contains("gene")
         && !def.defName.ToLower().Contains("infant")
-        && !def.defName.ToLower().Contains("scaria")
         && !def.defName.Contains("GR") // exlcudes (mostly leathal) diseases from genetics expanded
         && !def.defName.Contains("VDE") // excludes separation sickness
         );
@@ -33,8 +32,14 @@ public class DiseaseUtility
     // faction), so colonists set to "attack" gun down a friendly visitor and the player eats
     // the goodwill penalty plus the revenge raid.
     //
-    // The defName blacklist in CandidateDiseases only catches vanilla scaria by name; this
-    // checks what the disease actually does, so modded equivalents are excluded too.
+    // Scaria is matched by name, modded equivalents by what the disease actually does. Surgery
+    // patients need this check as well: they are given the condition their operation cures.
+    public static bool CausesAggression(HediffDef def)
+    {
+        if (def == null) return false;
+        return def.defName.ToLower().Contains("scaria") || CausesAggroMentalState(def);
+    }
+
     private static bool CausesAggroMentalState(HediffDef def)
     {
         if (def.stages == null) return false;

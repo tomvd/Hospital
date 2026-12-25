@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using RimWorld;
 using Verse;
 
 namespace Hospital;
@@ -34,6 +36,11 @@ public class PatientData : IExposable
     public RecipeDef CureRecipe;
     public bool Dismissed;
     public bool HasPendingSurgeryBill;
+    public Bill DrugBill; // the outstanding dose from the hospital's drug policy, if any
+    public Dictionary<ThingDef, int> LastDrugTicks = new Dictionary<ThingDef, int>();
+
+    // Patients from saves made before CureRecipe existed have none; any bill counts for them.
+    public bool IsCure(Bill bill) => CureRecipe == null || bill.recipe == CureRecipe;
 
     public void ExposeData()
     {
@@ -46,5 +53,8 @@ public class PatientData : IExposable
         Scribe_Values.Look(ref Dismissed, "Dismissed");
         Scribe_Values.Look(ref HasPendingSurgeryBill, "HasPendingSurgeryBill");
         Scribe_Defs.Look(ref CureRecipe, "CureRecipe");
+        Scribe_References.Look(ref DrugBill, "DrugBill");
+        Scribe_Collections.Look(ref LastDrugTicks, "LastDrugTicks", LookMode.Def, LookMode.Value);
+        LastDrugTicks ??= new Dictionary<ThingDef, int>();
     }
 }

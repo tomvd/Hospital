@@ -83,6 +83,31 @@ namespace Hospital.MainTab
             }
             rect.y += 28f;
 
+            Rect drugLabelRect = new Rect(0f, rect.y, 140f, 23f);
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.LabelFit(drugLabelRect, "HospitalDrugPolicy".Translate());
+            GenUI.ResetLabelAlign();
+            Rect drugButtonRect = new Rect(140f, rect.y, 140f, 23f);
+            TooltipHandler.TipRegion(new Rect(0f, rect.y, 280f, 23f), "HospitalDrugPolicyTooltip".Translate());
+            if (Widgets.ButtonText(drugButtonRect, hospital.PatientDrugPolicy?.label ?? "HospitalDrugPolicyNone".Translate().ToString()))
+            {
+                List<FloatMenuOption> list = new List<FloatMenuOption>
+                {
+                    new FloatMenuOption("HospitalDrugPolicyNone".Translate(), delegate { hospital.SetPatientDrugPolicy(null); })
+                };
+                foreach (DrugPolicy policy in Current.Game.drugPolicyDatabase.AllPolicies)
+                {
+                    DrugPolicy localPolicy = policy;
+                    list.Add(new FloatMenuOption(localPolicy.label, delegate { hospital.SetPatientDrugPolicy(localPolicy); }));
+                }
+                list.Add(new FloatMenuOption("HospitalDrugPolicyManage".Translate(), delegate
+                {
+                    Find.WindowStack.Add(new Dialog_ManageDrugPolicies(hospital.PatientDrugPolicy));
+                }));
+                Find.WindowStack.Add(new FloatMenu(list));
+            }
+            rect.y += 28f;
+
             // Blacklist pickers - keep the settings window compact by opening a dedicated dialog per category.
             Widgets.Label(new Rect(0f, rect.y, inRect.width, 24f), "Blacklists".Translate());
             rect.y += 26f;
